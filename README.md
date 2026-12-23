@@ -8,6 +8,15 @@ with a small study dashboard for [Naminori](https://naminori.fun) on the home sc
   <img src="docs/screen-home.png" alt="Nagi Launcher home screen" width="32%" />
 </p>
 
+## Download
+
+Get the latest APK from [Releases](https://github.com/Daii1414/nagi-launcher/releases/latest).
+
+- Android 8.0 or newer.
+- Package name: `com.minimo.launcher`.
+- Uninstall the original Minimo first. Nagi is signed with a different key, so Android cannot
+  install it over the Play Store or F-Droid version. Uninstalling removes the old app data.
+
 ## What is different from Minimo
 
 - **Japanese-first minimal home.** Big clock and date on the left, a thin divider, and a small
