@@ -37,6 +37,9 @@ fun LauncherListItem(
     context: Context,
     home: Boolean,
     iconCacheRevision: Int,
+    showAppUsageTime: Boolean = false,
+    appUsageTimeGapPercent: Int = 0,
+    appUsageMinutes: Map<String, Long> = emptyMap(),
     onBeforeInteraction: () -> Unit = {},
     onDeleteShortcut: (AppInfo) -> Unit
 ) {
@@ -160,6 +163,8 @@ fun LauncherListItem(
                 verticalPadding = verticalPadding,
                 textColor = textColor,
                 shadow = textShadow,
+                usageMinutes = if (showAppUsageTime) appUsageMinutes[app.packageName] else null,
+                usageTimeGapPercent = appUsageTimeGapPercent,
                 bottomSheetStatusBarVisible = statusBarVisible,
                 bottomSheetNavigationBarVisible = navigationBarVisible,
                 useDarkBottomSheetStatusBarIcons = useDarkStatusBarIcons,

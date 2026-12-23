@@ -27,12 +27,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.minimo.launcher.ui.components.ShadowedIcon
+import com.minimo.launcher.ui.components.formatScreenTime
+import com.minimo.launcher.ui.components.rememberScreenTimeFormat
 import com.minimo.launcher.ui.theme.Dimens
 import com.minimo.launcher.utils.AppIconAlignment
 import com.minimo.launcher.utils.Constants
@@ -75,6 +79,10 @@ fun AppNameItem(
     useDarkBottomSheetNavigationBarIcons: Boolean? = null,
     textColor: Color = MaterialTheme.colorScheme.onSurface,
     shadow: Shadow? = null,
+    // Today's time in the app, in whole minutes; null hides the label.
+    usageMinutes: Long? = null,
+    // How far the usage time sits from the app name: 0 is next to it, 100 is near the row end.
+    usageTimeGapPercent: Int = 0,
     folderId: String? = null,
     onFolderClick: (() -> Unit)? = null,
     onRemoveFromFolderClick: (() -> Unit)? = null
@@ -107,12 +115,14 @@ fun AppNameItem(
         else -> Alignment.CenterStart
     }
 
+    val hasUsageTime = usageMinutes != null
+
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = contentAlignment
     ) {
         Row(
-            modifier = (if (compactTouchArea) Modifier else Modifier.fillMaxWidth())
+            modifier = (if (compactTouchArea && !hasUsageTime) Modifier else Modifier.fillMaxWidth())
                 .combinedClickable(
                     enabled = clickEnabled,
                     onClick = onClick,
@@ -123,7 +133,11 @@ fun AppNameItem(
                 )
                 .padding(paddingValues),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (compactTouchArea) Arrangement.Start else appsArrangement
+            horizontalArrangement = if (compactTouchArea || hasUsageTime) {
+                Arrangement.Start
+            } else {
+                appsArrangement
+            }
         ) {
             if (showAppIcon && appIconAlignment == AppIconAlignment.Left) {
                 AppIcon(
@@ -143,20 +157,33 @@ fun AppNameItem(
                 )
             }
 
-            Text(
-                text = appName,
-                modifier = if (showAppIcon && appIconAlignment == AppIconAlignment.Right) {
-                    Modifier.weight(1f, fill = false)
-                } else {
-                    Modifier
-                },
-                color = textColor,
-                fontSize = textSize,
-                lineHeight = lineHeight,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = LocalTextStyle.current.copy(shadow = shadow)
-            )
+            if (usageMinutes != null) {
+                AppNameWithUsage(
+                    modifier = Modifier.weight(1f),
+                    appName = appName,
+                    usageMinutes = usageMinutes,
+                    usageTimeGapPercent = usageTimeGapPercent,
+                    textColor = textColor,
+                    textSize = textSize,
+                    lineHeight = lineHeight,
+                    shadow = shadow
+                )
+            } else {
+                Text(
+                    text = appName,
+                    modifier = if (showAppIcon && appIconAlignment == AppIconAlignment.Right) {
+                        Modifier.weight(1f, fill = false)
+                    } else {
+                        Modifier
+                    },
+                    color = textColor,
+                    fontSize = textSize,
+                    lineHeight = lineHeight,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = LocalTextStyle.current.copy(shadow = shadow)
+                )
+            }
 
             if (showAppIcon && appIconAlignment == AppIconAlignment.Right) {
                 Spacer(modifier = Modifier.width(Dimens.APP_ICON_LABEL_SPACING))
@@ -195,6 +222,7 @@ fun AppNameItem(
                     )
                 }
             }
+
         }
     }
 
@@ -251,5 +279,64 @@ fun AppNameItem(
                 onLaunchDelayClick()
             }
         )
+    }
+}
+
+// Places today's usage time after the app name at the chosen distance, and keeps long names
+// ending with an ellipsis instead of pushing the time out of the row.
+@Composable
+private fun AppNameWithUsage(
+    modifier: Modifier,
+    appName: String,
+    usageMinutes: Long,
+    usageTimeGapPercent: Int,
+    textColor: Color,
+    textSize: TextUnit,
+    lineHeight: TextUnit,
+    shadow: Shadow?
+) {
+    val format = rememberScreenTimeFormat()
+    val usageText = remember(format, usageMinutes) {
+        formatScreenTime(format, usageMinutes)
+    }
+    val gap = (Constants.APP_USAGE_TIME_MIN_GAP_DP +
+            usageTimeGapPercent.coerceIn(0, 100) / 100f *
+            (Constants.APP_USAGE_TIME_MAX_GAP_DP - Constants.APP_USAGE_TIME_MIN_GAP_DP)).dp
+    val gapPx = with(LocalDensity.current) { gap.roundToPx() }
+    val textStyle = LocalTextStyle.current.copy(shadow = shadow)
+    Layout(
+        modifier = modifier,
+        content = {
+            Text(
+                text = appName,
+                color = textColor,
+                fontSize = textSize,
+                lineHeight = lineHeight,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = textStyle
+            )
+            Text(
+                text = usageText,
+                color = textColor.copy(alpha = 0.6f),
+                fontSize = textSize * 0.78f,
+                lineHeight = lineHeight * 0.78f,
+                maxLines = 1,
+                softWrap = false,
+                style = textStyle
+            )
+        }
+    ) { measurables, constraints ->
+        val usagePlaceable = measurables[1].measure(Constraints(maxWidth = constraints.maxWidth))
+        val nameMaxWidth = (constraints.maxWidth - gapPx - usagePlaceable.width).coerceAtLeast(0)
+        val namePlaceable = measurables[0].measure(Constraints(maxWidth = nameMaxWidth))
+        val height = maxOf(namePlaceable.height, usagePlaceable.height)
+        layout(constraints.maxWidth, height) {
+            namePlaceable.placeRelative(0, (height - namePlaceable.height) / 2)
+            usagePlaceable.placeRelative(
+                namePlaceable.width + gapPx,
+                (height - usagePlaceable.height) / 2
+            )
+        }
     }
 }

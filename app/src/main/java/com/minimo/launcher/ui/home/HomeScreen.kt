@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.minimo.launcher.R
+import com.minimo.launcher.data.naminori.NaminoriWidgetStyle
 import com.minimo.launcher.ui.components.RenameDialog
 import com.minimo.launcher.ui.components.rememberCurrentDateTime
 import com.minimo.launcher.ui.entities.AppInfo
@@ -92,6 +93,30 @@ fun HomeScreen(
         if (state.showScreenTimeWidget) {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.refreshScreenTime()
+            }
+        }
+    }
+
+    // Per-app usage time is counted on the same triggers, so it stays today's and current.
+    val usageToday = rememberCurrentDateTime(
+        enabled = state.showAppUsageTime,
+        updateEveryMinute = false
+    )
+    LaunchedEffect(state.showAppUsageTime, lifecycleOwner, usageToday) {
+        if (state.showAppUsageTime) {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.refreshAppUsageTimes()
+            }
+        }
+    }
+
+    // Naminori is fetched when Home is resumed, at most once every few minutes.
+    val naminoriEnabled = (state.naminoriWidgetStyle != NaminoriWidgetStyle.Off ||
+            state.naminoriStats.isNotEmpty()) && state.naminoriToken.isNotBlank()
+    LaunchedEffect(naminoriEnabled, state.naminoriToken, lifecycleOwner) {
+        if (naminoriEnabled) {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.refreshNaminori()
             }
         }
     }

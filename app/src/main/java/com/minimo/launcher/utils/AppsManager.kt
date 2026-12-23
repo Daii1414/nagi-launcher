@@ -126,6 +126,11 @@ class AppsManager @Inject constructor(
         }
     }
 
+    /** Re-reads installed apps, so saved labels follow a new app language or configuration. */
+    fun refreshApps() {
+        syncAllApps()
+    }
+
     override fun onUserConfigChanged(launcherUserInfo: LauncherUserInfo) {
         // Android 16+ reports "Hide private space when locked" changes here.
         refreshPrivateSpace()

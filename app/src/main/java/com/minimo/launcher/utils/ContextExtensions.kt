@@ -3,6 +3,7 @@ package com.minimo.launcher.utils
 import android.Manifest
 import android.app.Activity
 import android.app.AppOpsManager
+import android.app.LocaleManager
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
@@ -14,6 +15,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import android.os.Process
 import android.os.UserManager
 import android.provider.AlarmClock
@@ -21,7 +23,9 @@ import android.provider.CalendarContract
 import android.provider.Settings
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.os.LocaleListCompat
 import androidx.core.net.toUri
 import com.minimo.launcher.R
 import com.minimo.launcher.ui.entities.AppInfo
@@ -407,6 +411,17 @@ fun Context.isAppUsagePermissionGranted(): Boolean {
                 PackageManager.PERMISSION_GRANTED
     } else {
         mode == AppOpsManager.MODE_ALLOWED
+    }
+}
+
+/** Switches the app's own language without touching the system language. */
+fun Context.setAppLanguage(languageTag: String) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getSystemService(LocaleManager::class.java).applicationLocales =
+            LocaleList.forLanguageTags(languageTag)
+    } else {
+        // Older versions apply per-app locales through AppCompat.
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(languageTag))
     }
 }
 

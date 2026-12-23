@@ -316,6 +316,9 @@ fun AppDrawerScreen(
                                 context = context,
                                 home = false,
                                 iconCacheRevision = iconCacheRevision,
+                                showAppUsageTime = state.showAppUsageTime,
+                                appUsageTimeGapPercent = state.appUsageTimeGapPercent,
+                                appUsageMinutes = state.appUsageMinutes,
                                 onBeforeInteraction = hideKeyboardBeforeInteraction,
                                 onDeleteShortcut = { shortcutToDelete = it }
                             )

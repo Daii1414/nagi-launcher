@@ -9,11 +9,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +47,10 @@ fun TimeAndDateView(
     textShadow: Shadow?,
     onClockClick: () -> Unit,
     onDateClick: () -> Unit,
-    onBatteryClick: () -> Unit
+    onBatteryClick: () -> Unit,
+    // Y position of the date's text baseline in the window; lets the top-right stats line
+    // sit on the same baseline as the date.
+    onDateBaseline: ((Float) -> Unit)? = null
 ) {
     val showTime = showHomeClock && clockMode != HomeClockMode.DateOnly
     val showDate = showHomeClock && clockMode != HomeClockMode.TimeOnly
@@ -69,6 +78,14 @@ fun TimeAndDateView(
     val timeFontFamily = timeFont?.let { rememberFontFamily(it) ?: FontFamily.Default }
         ?: LocalTextStyle.current.fontFamily
 
+    var dateTopInWindow by remember { mutableStateOf<Float?>(null) }
+    var dateBaselineInText by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(dateTopInWindow, dateBaselineInText) {
+        val top = dateTopInWindow
+        val baseline = dateBaselineInText
+        if (top != null && baseline != null) onDateBaseline?.invoke(top + baseline)
+    }
+
     Column(
         horizontalAlignment = horizontalAlignment,
         modifier = Modifier.fillMaxWidth()
@@ -94,7 +111,11 @@ fun TimeAndDateView(
                     Text(
                         modifier = Modifier
                             .weight(1f, fill = false)
-                            .clickable(onClick = onDateClick),
+                            .clickable(onClick = onDateClick)
+                            .onGloballyPositioned {
+                                dateTopInWindow = it.positionInWindow().y
+                            },
+                        onTextLayout = { layout -> dateBaselineInText = layout.firstBaseline },
                         text = dateText,
                         fontSize = dateFontSize,
                         lineHeight = dateTextSize?.let { (it * 1.2f).sp }

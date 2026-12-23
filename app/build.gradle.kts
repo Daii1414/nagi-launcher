@@ -18,8 +18,8 @@ android {
         applicationId = "com.minimo.launcher"
         minSdk = 26
         targetSdk = 37
-        versionCode = 180
-        versionName = "1.39.0"
+        versionCode = 182
+        versionName = "1.39.0-usage3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

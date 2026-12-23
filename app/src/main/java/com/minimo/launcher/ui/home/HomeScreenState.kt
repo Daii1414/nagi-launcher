@@ -3,6 +3,11 @@ package com.minimo.launcher.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 import com.minimo.launcher.data.FolderError
+import com.minimo.launcher.data.naminori.NaminoriHeatmapShape
+import com.minimo.launcher.data.naminori.NaminoriHeatmapSize
+import com.minimo.launcher.data.naminori.NaminoriHeatmapTheme
+import com.minimo.launcher.data.naminori.NaminoriStat
+import com.minimo.launcher.data.naminori.NaminoriWidgetStyle
 import com.minimo.launcher.ui.entities.AppInfo
 import com.minimo.launcher.utils.AppIconAlignment
 import com.minimo.launcher.utils.Constants
@@ -79,7 +84,21 @@ data class HomeScreenState(
     val showScreenTimeWidget: Boolean = false,
     // Today's screen time; null until counted.
     val screenTimeMinutes: Long? = null,
+    val showAppUsageTime: Boolean = false,
+    val appUsageTimeGapPercent: Int = 0,
+    val showDayProgress: Boolean = false,
+    /** Day progress bar length: 0 short, 1 medium, 2 full width. */
+    val dayProgressBarWidth: Int = 0,
+    // Today's time in the foreground by package, in whole minutes; apps with none are absent.
+    val appUsageMinutes: Map<String, Long> = emptyMap(),
     val showWeatherWidget: Boolean = false,
+    val naminoriToken: String = "",
+    val naminoriWidgetStyle: NaminoriWidgetStyle = NaminoriWidgetStyle.Off,
+    val naminoriStats: List<NaminoriStat> = NaminoriStat.DEFAULT_ENABLED,
+    val naminoriHeatmapTheme: NaminoriHeatmapTheme = NaminoriHeatmapTheme.Mono,
+    val naminoriHeatmapShape: NaminoriHeatmapShape = NaminoriHeatmapShape.Rounded,
+    val naminoriHeatmapSize: NaminoriHeatmapSize = NaminoriHeatmapSize.Normal,
+    val naminoriShowMonthLabels: Boolean = true,
     val enableWallpaper: Boolean = false,
     val enableWallpaperOnDrawer: Boolean = false,
     val lightTextOnWallpaper: Boolean = true,

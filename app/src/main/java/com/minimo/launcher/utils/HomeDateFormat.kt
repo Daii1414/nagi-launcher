@@ -19,7 +19,23 @@ enum class HomeDateFormat(private val pattern: String) {
     Iso("yyyy-MM-dd");
 
     fun createFormatter(locale: Locale): DateTimeFormatter =
-        DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale))
+        DateTimeFormatter.ofPattern(resolvedPattern(locale), locale)
+            .withDecimalStyle(DecimalStyle.of(locale))
+
+    // Japanese writes the month and day before the weekday, so the English order reads wrong.
+    private fun resolvedPattern(locale: Locale): String =
+        if (locale.language == Locale.JAPANESE.language) {
+            when (this) {
+                Default, ShortMonthWithWeekday -> "M月d日(E)"
+                FullWeekday -> "M月d日 EEEE"
+                DayMonth, DayShortMonth, MonthDay -> "M月d日"
+                WeekdayMonthDay -> "M月d日(E)"
+                DayMonthYear, MonthDayYear -> "yyyy年M月d日"
+                NumericDayFirst, NumericMonthFirst, Iso -> pattern
+            }
+        } else {
+            pattern
+        }
 }
 
 fun defaultHomeDateTextSize(showHomeClock: Boolean, clockMode: HomeClockMode?): Int =

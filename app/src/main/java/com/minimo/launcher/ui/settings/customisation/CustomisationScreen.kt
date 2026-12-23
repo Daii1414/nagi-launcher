@@ -67,6 +67,7 @@ import com.minimo.launcher.ui.settings.app_picker.AppPickerDialog
 import com.minimo.launcher.ui.settings.customisation.components.AppSizeSlider
 import com.minimo.launcher.ui.settings.customisation.components.DateFormatDropdown
 import com.minimo.launcher.ui.settings.customisation.components.DimPercentageSlider
+import com.minimo.launcher.ui.settings.customisation.components.AppUsageTimeGapSlider
 import com.minimo.launcher.ui.settings.customisation.components.EnableAccessibilityDialog
 import com.minimo.launcher.ui.settings.customisation.components.EnableAppUsageDialog
 import com.minimo.launcher.ui.settings.customisation.components.EnableNotificationsDialog
@@ -142,6 +143,9 @@ fun CustomisationScreen(
     }
     var showEnableNotificationPermissionDialog by remember { mutableStateOf(false) }
     var showEnableAppUsagePermissionDialog by remember { mutableStateOf(false) }
+    // Set when the usage access prompt came from the per-app usage time switch, so granting it
+    // turns that switch on too.
+    var showAppUsageTimeOnGrant by remember { mutableStateOf(false) }
     var showSetWallpaperToThemeColorDialog by remember { mutableStateOf(false) }
 
     var showClockAppPicker by remember { mutableStateOf(false) }
@@ -525,6 +529,34 @@ fun CustomisationScreen(
                 )
             }
 
+            Spacer(modifier = Modifier.height(4.dp))
+
+            ToggleItem(
+                title = stringResource(R.string.show_day_progress),
+                subtitle = stringResource(R.string.show_day_progress_description),
+                isChecked = state.showDayProgress,
+                onToggleClick = viewModel::onToggleShowDayProgress
+            )
+
+            if (state.showDayProgress) {
+                Spacer(modifier = Modifier.height(4.dp))
+
+                val barWidthLabels = mapOf(
+                    0 to stringResource(R.string.day_progress_bar_short),
+                    1 to stringResource(R.string.day_progress_bar_medium),
+                    2 to stringResource(R.string.day_progress_bar_long)
+                )
+                SettingsDropdownRow(
+                    title = stringResource(R.string.day_progress_bar_length),
+                    selectedOption = state.dayProgressBarWidth,
+                    options = listOf(0, 1, 2),
+                    onOptionSelected = viewModel::onDayProgressBarWidthChanged,
+                    optionLabel = barWidthLabels::getValue
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+
             if (state.showBatteryLevel ||
                 (state.showHomeClock && state.homeClockMode != HomeClockMode.TimeOnly)
             ) {
@@ -769,6 +801,33 @@ fun CustomisationScreen(
                         onExtraOptionClick = viewModel::onScreenTimeDetailsSelected
                     )
                 }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                ToggleItem(
+                    title = stringResource(R.string.show_app_usage_time),
+                    subtitle = stringResource(R.string.show_app_usage_time_description),
+                    isChecked = state.showAppUsageTime,
+                    onToggleClick = {
+                        if (state.showAppUsageTime) {
+                            viewModel.onToggleShowAppUsageTime()
+                        } else if (context.isAppUsagePermissionGranted()) {
+                            viewModel.onToggleShowAppUsageTime()
+                        } else {
+                            showAppUsageTimeOnGrant = true
+                            showEnableAppUsagePermissionDialog = true
+                        }
+                    }
+                )
+
+                if (state.showAppUsageTime) {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    AppUsageTimeGapSlider(
+                        gapPercent = state.appUsageTimeGapPercent,
+                        onGapPercentChanged = viewModel::onAppUsageTimeGapPercentChanged
+                    )
+                }
             }
 
             // App rows already have 16dp of space inside their touch area, so the divider's own
@@ -911,9 +970,14 @@ fun CustomisationScreen(
             EnableAppUsageDialog(
                 onConfirm = {
                     context.openUsageAccessSettings()
+                    if (showAppUsageTimeOnGrant) {
+                        viewModel.onToggleShowAppUsageTime()
+                        showAppUsageTimeOnGrant = false
+                    }
                     showEnableAppUsagePermissionDialog = false
                 },
                 onDismiss = {
+                    showAppUsageTimeOnGrant = false
                     showEnableAppUsagePermissionDialog = false
                 }
             )

@@ -56,6 +56,8 @@ class MainActivity : ComponentActivity() {
 
         setupOrientationChangeListener()
         appsManager.registerCallback()
+        // Recreated activities (for example after an app language change) get fresh app labels.
+        appsManager.refreshApps()
 
         setContent {
             val state by viewModel.state.collectAsState()

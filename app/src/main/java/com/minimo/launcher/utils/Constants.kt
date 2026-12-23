@@ -20,6 +20,11 @@ object Constants {
     const val DEFAULT_HOME_VERTICAL_PADDING = 16
     val HOME_VERTICAL_PADDING_RANGE by lazy { 4f..20f }
 
+    // Gap between an app name and today's usage time, in dp at 0% and 100%.
+    const val APP_USAGE_TIME_MIN_GAP_DP = 8
+    const val APP_USAGE_TIME_MAX_GAP_DP = 200
+    const val DEFAULT_APP_USAGE_TIME_GAP_PERCENT = 0
+
     const val DEFAULT_DIM_WALLPAPER_PERCENTAGE = 20
     val DIM_WALLPAPER_PERCENTAGE_RANGE by lazy { 20f..80f }
 

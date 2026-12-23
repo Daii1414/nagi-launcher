@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.minimo.launcher.BuildConfig
+import com.minimo.launcher.data.naminori.NaminoriStat
 import com.minimo.launcher.data.weather.WeatherSettings
 import com.minimo.launcher.data.weather.WeatherUnit
 import com.minimo.launcher.ui.entities.AppPreferenceTarget
@@ -227,7 +228,18 @@ class PreferenceHelper @Inject constructor(
         enableWallpaper = this[Prefs.enableWallpaper],
         enableWallpaperOnDrawer = this[Prefs.enableWallpaperOnDrawer],
         showScreenTimeWidget = this[Prefs.showScreenTimeWidget],
+        showAppUsageTime = this[Prefs.showAppUsageTime],
+        appUsageTimeGapPercent = this[Prefs.appUsageTimeGapPercent],
+        showDayProgress = this[Prefs.showDayProgress],
+        dayProgressBarWidth = this[Prefs.dayProgressBarWidth],
         showWeatherWidget = this[Prefs.showWeatherWidget],
+        naminoriToken = this[Prefs.naminoriToken],
+        naminoriWidgetStyle = this[Prefs.naminoriWidgetStyle],
+        naminoriStats = this[Prefs.naminoriStats],
+        naminoriHeatmapTheme = this[Prefs.naminoriHeatmapTheme],
+        naminoriHeatmapShape = this[Prefs.naminoriHeatmapShape],
+        naminoriHeatmapSize = this[Prefs.naminoriHeatmapSize],
+        naminoriHeatmapMonths = this[Prefs.naminoriHeatmapMonths],
         lightTextOnWallpaper = this[Prefs.lightTextOnWallpaper],
         clockAppPreference = this[Prefs.clockApp],
         batteryAppPreference = this[Prefs.batteryApp],
@@ -383,6 +395,21 @@ object Prefs {
     val showBatteryLevel = boolPref("KEY_SHOW_BATTERY_LEVEL", false)
     val showScreenTimeWidget = boolPref("KEY_SHOW_SCREEN_TIME_WIDGET", false)
 
+    /** Today's time in each app, shown next to its name on Home and in the app drawer. */
+    val showAppUsageTime = boolPref("KEY_SHOW_APP_USAGE_TIME", false)
+
+    /** 0 puts the time right after the name, 100 puts it near the right edge. */
+    val appUsageTimeGapPercent = intPref(
+        "KEY_APP_USAGE_TIME_GAP_PERCENT",
+        Constants.DEFAULT_APP_USAGE_TIME_GAP_PERCENT
+    )
+
+    /** "Day in progress N%" with a progress bar under the date. */
+    val showDayProgress = boolPref("KEY_SHOW_DAY_PROGRESS", false)
+
+    /** Day progress bar length: 0 short, 1 medium, 2 full width. */
+    val dayProgressBarWidth = intPref("KEY_DAY_PROGRESS_BAR_WIDTH", 0)
+
     // Weather. Coordinates are decimal strings, so "not set" stays distinct from 0.0.
     val showWeatherWidget = boolPref("KEY_SHOW_WEATHER_WIDGET", false)
     val weatherLatitude = optionalStringPref("KEY_WEATHER_LATITUDE")
@@ -404,6 +431,21 @@ object Prefs {
      * any screen's preferences, and a settings export or backup must leave it out.
      */
     val weatherCache = optionalStringPref("KEY_WEATHER_CACHE")
+
+    // Naminori (naminori.fun): the study stats block on Home and its personal API token.
+    val naminoriToken = stringPref("KEY_NAMINORI_TOKEN")
+
+    /** Which Naminori widget design Home draws; see NaminoriWidgetStyle. */
+    val naminoriWidgetStyle = intPref("KEY_NAMINORI_WIDGET_STYLE", 0)
+
+    /** Top-right stats: "enabled ids|disabled ids"; see NaminoriStat. */
+    val naminoriStats = stringPref("KEY_NAMINORI_STATS", NaminoriStat.DEFAULT_STORAGE)
+
+    /** Heatmap look, like the Anki Review Heatmap add-on; see NaminoriHeatmapStyle.kt. */
+    val naminoriHeatmapTheme = intPref("KEY_NAMINORI_HEATMAP_THEME", 0)
+    val naminoriHeatmapShape = intPref("KEY_NAMINORI_HEATMAP_SHAPE", 0)
+    val naminoriHeatmapSize = intPref("KEY_NAMINORI_HEATMAP_SIZE", 1)
+    val naminoriHeatmapMonths = boolPref("KEY_NAMINORI_HEATMAP_MONTHS", true)
 
     // Gestures and behaviour
     val doubleTapToLock = boolPref("KEY_DOUBLE_TAP_TO_LOCK", false)

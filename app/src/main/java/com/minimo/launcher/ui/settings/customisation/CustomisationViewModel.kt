@@ -126,6 +126,10 @@ class CustomisationViewModel @Inject constructor(
                         hideSettingsIcon = home.hideSettingsIcon,
                         minimoSettingsPosition = home.minimoSettingsPosition,
                         showScreenTimeWidget = home.showScreenTimeWidget,
+                        showAppUsageTime = home.showAppUsageTime,
+                        appUsageTimeGapPercent = home.appUsageTimeGapPercent.toFloat(),
+                        showDayProgress = home.showDayProgress,
+                        dayProgressBarWidth = home.dayProgressBarWidth,
                         showWeatherWidget = home.showWeatherWidget,
                         clockAppPreference = target(home.clockAppPreference),
                         clockAppName = appNames[home.clockAppPreference].orEmpty(),
@@ -367,12 +371,28 @@ class CustomisationViewModel @Inject constructor(
     fun onToggleShowScreenTimeWidget() =
         save(Prefs.showScreenTimeWidget, !_state.value.showScreenTimeWidget)
 
-    fun onAppUsagePermissionNotGrantedOnStarted() = save(Prefs.showScreenTimeWidget, false)
+    fun onToggleShowAppUsageTime() =
+        save(Prefs.showAppUsageTime, !_state.value.showAppUsageTime)
+
+    fun onAppUsageTimeGapPercentChanged(percent: Int) =
+        save(Prefs.appUsageTimeGapPercent, percent)
+
+    fun onToggleShowDayProgress() =
+        save(Prefs.showDayProgress, !_state.value.showDayProgress)
+
+    fun onDayProgressBarWidthChanged(width: Int) =
+        save(Prefs.dayProgressBarWidth, width)
+
+    fun onAppUsagePermissionNotGrantedOnStarted() {
+        if (_state.value.showScreenTimeWidget) save(Prefs.showScreenTimeWidget, false)
+        if (_state.value.showAppUsageTime) save(Prefs.showAppUsageTime, false)
+    }
 
     fun onToggleShowWeatherWidget() {
         val enable = !_state.value.showWeatherWidget
         viewModelScope.launch { preferenceHelper.setWeatherEnabled(enable) }
     }
+
 
     fun onClockAppChanged(appData: String) = save(Prefs.clockApp, appData)
     fun onBatteryAppChanged(appData: String) = save(Prefs.batteryApp, appData)

@@ -23,6 +23,7 @@ import com.minimo.launcher.ui.settings.SettingsScreen
 import com.minimo.launcher.ui.settings.SupporterScreen
 import com.minimo.launcher.ui.settings.about.AboutAppScreen
 import com.minimo.launcher.ui.settings.customisation.CustomisationScreen
+import com.minimo.launcher.ui.settings.naminori.NaminoriSettingsScreen
 import com.minimo.launcher.ui.settings.weather.WeatherSettingsScreen
 
 object Routes {
@@ -32,6 +33,7 @@ object Routes {
     const val SETTINGS = "SETTINGS"
     const val SETTINGS_CUSTOMISATION = "SETTINGS_CUSTOMISATION"
     const val SETTINGS_WEATHER = "SETTINGS_WEATHER"
+    const val SETTINGS_NAMINORI = "SETTINGS_NAMINORI"
     const val HIDDEN_APPS = "HIDDEN_APPS"
     const val FAVOURITE_APPS = "FAVOURITE_APPS"
     const val SETTINGS_REORDER_APPS = "SETTINGS_REORDER_APPS"
@@ -149,6 +151,9 @@ fun AppNavGraph(
                 onCustomisationClick = {
                     navController.navigate(Routes.SETTINGS_CUSTOMISATION)
                 },
+                onNaminoriClick = {
+                    navController.navigate(Routes.SETTINGS_NAMINORI)
+                },
                 onFavouriteAppsClick = {
                     navController.navigate(Routes.FAVOURITE_APPS)
                 },
@@ -186,6 +191,12 @@ fun AppNavGraph(
         }
         composable(route = Routes.SETTINGS_WEATHER) {
             WeatherSettingsScreen(
+                viewModel = hiltViewModel(it),
+                onBackClick = onBackPressed
+            )
+        }
+        composable(route = Routes.SETTINGS_NAMINORI) {
+            NaminoriSettingsScreen(
                 viewModel = hiltViewModel(it),
                 onBackClick = onBackPressed
             )

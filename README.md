@@ -1,75 +1,51 @@
-# Minimo
+# Nagi Launcher (凪)
 
-Minimo is a free, open-source minimalist launcher for Android. It replaces cluttered icon grids with
-a clean, text-first home screen and a fast app drawer, helping you cut down screen time, avoid
-distractions, and use your phone with intention.
-
-## Screenshots:
+Nagi (凪, "calm sea") is a quiet, text-first Android launcher with a Japanese-first design.
+It is a personal fork of [Minimo Launcher](https://github.com/VaibhavLakhera/minimo-launcher)
+with a small study dashboard for [Naminori](https://naminori.fun) on the home screen.
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.png" alt="Screenshot 1" width="28%" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.png" alt="Screenshot 2" width="28%" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.png" alt="Screenshot 3" width="28%" />
+  <img src="docs/screen-home.png" alt="Nagi Launcher home screen" width="32%" />
 </p>
 
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.png" alt="Screenshot 4" width="28%" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05.png" alt="Screenshot 5" width="28%" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06.png" alt="Screenshot 6" width="28%" />
-</p>
+## What is different from Minimo
 
-## Key Features:
+- **Japanese-first minimal home.** Big clock and date on the left, a thin divider, and a small
+  right-aligned study stats column. English and Russian are supported too; the launcher language
+  can be picked in settings.
+- **Naminori study stats.** Up to 17 text metrics in the top-right corner: study time today,
+  cards today, retention, day streak, daily quests, time goal, weekly rank, words learned, total
+  time, new words this year, reading progress, deck progress, daily average and more. Every line
+  can be turned on or off and dragged into any order in the **波乗り** settings tab.
+  The stats come from the Naminori API. Your personal API token is stored only on the device.
+- **Study heatmap widget.** An Anki Review Heatmap-style grid on the home screen with 4 styles
+  (year grid, month strip, month calendar, text line), 6 color themes (Mono, Lime, Olive, Ice,
+  Magenta, Flame), 3 cell shapes (rounded, square, circles), 3 grid sizes and a month label
+  switch.
+- **Day progress bar.** A thin capsule bar under the date shows how much of the day has passed.
+  Choose short, medium or full width.
+- **App usage time.** Each app on the home screen and in the app drawer can show how long it was
+  used today, with a setting for the distance from the app name.
+- **Small extras.** Russian and Japanese localization, extra date formats, a minimal settings
+  layout.
 
-- **Focus and Digital Wellbeing**: Keep a few favourite apps on the home screen or none at all. Hide
-  distracting apps, add a Launch Delay before an app opens, and track usage with the daily
-  screen-time widget.
-- **Fast App Drawer and Search**: Instant search with "contains" or "starts with" matching,
-  auto-open
-  for a single result, Done to open the first result, A-Z fast scroller, auto-opening keyboard, and
-  a search bar you can move to the bottom or hide.
-- **Folders and App Management**: Group apps into folders, rename or hide apps, reorder favourites,
-  and open app info or uninstall right from the launcher.
-- **Gestures and Shortcuts**: Swipe left or right to open apps, double-tap to lock, Back to open the
-  drawer, long-press to open settings, tap widgets to open apps of your choice, and pin shortcuts
-  and
-  web shortcuts.
-- **Personalisation**: Text-only or icons with icon pack support, custom fonts (.ttf), size, spacing
-  and alignment controls, light, dark, AMOLED black, and Material You dynamic themes, wallpaper
-  dimming, 12/24-hour clock, date format, battery level, notification dots, and hideable status and
-  navigation bars.
-- **Private Space**: Lock, unlock, and open apps from Android Private Space in the app drawer.
-- **Privacy and Open Source**: No ads, no tracking, and no personal data collection. The source code
-  is available to review and contribute to.
+## Build
 
-## Download:
+Requirements: JDK 21 and Android SDK (compile SDK 37).
 
-[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
-alt="Get it on Google Play"
-height="80">](https://play.google.com/store/apps/details?id=com.minimo.launcher)
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png"
-alt="Get it on IzzyOnDroid"
-height="80">](https://apt.izzysoft.de/fdroid/index/apk/com.minimo.launcher)
+```bash
+./gradlew :app:assembleFossRelease
+```
 
-## Tech stack & Libraries
+The APK is written to `app/build/outputs/apk/foss/release/`.
 
-- Minimum SDK level 26.
-- Target SDK level 37.
-- [Kotlin](https://kotlinlang.org/) based,
-  utilizing [Coroutines](https://github.com/Kotlin/kotlinx.coroutines) + [Flow](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/)
-  for asynchronous operations.
-- Jetpack Libraries:
-  - [Jetpack Compose](https://developer.android.com/compose)
-  - [Lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle)
-  - [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel)
-  - [Navigation](https://developer.android.com/guide/navigation)
-  - [Room](https://developer.android.com/jetpack/androidx/releases/room)
-  - [DataStore](https://developer.android.com/jetpack/androidx/releases/datastore)
-  - [Hilt](https://dagger.dev/hilt/)
-- [Timber](https://github.com/JakeWharton/timber)
+## Credits
 
-## Socials:
+- Based on [Minimo Launcher](https://github.com/VaibhavLakhera/minimo-launcher) by Vaibhav
+  Lakhera, MIT License.
+- Naminori and its logo belong to their authors. This fork is not affiliated with Naminori.
 
-- [Join Reddit](https://www.reddit.com/r/MinimoLauncher)
-- [Join Discord Channel](https://discord.gg/f4wpPppCDk)
-- [X/Twitter](https://x.com/VaibhavLakhera)
-- [LinkedIn](https://www.linkedin.com/in/vaibhav-lakhera/)
+## License
+
+MIT. See [LICENSE](LICENSE).
+Original work © 2024 Vaibhav Lakhera. Fork changes © 2026 Daii1414.

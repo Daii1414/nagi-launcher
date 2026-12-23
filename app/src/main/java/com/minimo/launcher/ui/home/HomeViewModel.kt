@@ -27,6 +27,13 @@ import com.minimo.launcher.data.entities.FolderEntity
 import com.minimo.launcher.data.usecase.AddUpdateAppsUseCase
 import com.minimo.launcher.data.usecase.UpdateAllAppsUseCase
 import com.minimo.launcher.data.usecase.UpdateAllShortcutsUseCase
+import com.minimo.launcher.data.naminori.NaminoriHeatmapShape
+import com.minimo.launcher.data.naminori.NaminoriHeatmapSize
+import com.minimo.launcher.data.naminori.NaminoriHeatmapTheme
+import com.minimo.launcher.data.naminori.NaminoriRepository
+import com.minimo.launcher.data.naminori.NaminoriStat
+import com.minimo.launcher.data.naminori.NaminoriState
+import com.minimo.launcher.data.naminori.NaminoriWidgetStyle
 import com.minimo.launcher.data.weather.WeatherData
 import com.minimo.launcher.data.weather.WeatherRepository
 import com.minimo.launcher.data.weather.WeatherState
@@ -93,7 +100,8 @@ class HomeViewModel @Inject constructor(
     private val shortcutsUtils: ShortcutsUtils,
     private val appIconRepository: AppIconRepository,
     private val privateSpaceManager: PrivateSpaceManager,
-    private val weatherRepository: WeatherRepository
+    private val weatherRepository: WeatherRepository,
+    private val naminoriRepository: NaminoriRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(HomeScreenState())
     val state: StateFlow<HomeScreenState> = _state
@@ -102,6 +110,9 @@ class HomeViewModel @Inject constructor(
 
     // Kept out of HomeScreenState, so a weather update recomposes only the weather views.
     val weatherState: StateFlow<WeatherState> = weatherRepository.state
+
+    /** Naminori stats for the home block; kept out of HomeScreenState like the weather. */
+    val naminoriState: StateFlow<NaminoriState> = naminoriRepository.state
 
     /** Just the forecast, for Home's line: a refresh that changes nothing else redraws nothing. */
     val weatherData: StateFlow<WeatherData?> = weatherState
@@ -125,6 +136,14 @@ class HomeViewModel @Inject constructor(
     // When shownScreenTime was last counted, in SystemClock.elapsedRealtime().
     private var screenTimeCountedAt = 0L
     private var screenTimeJob: Job? = null
+
+    // The Naminori fetch started from Home; one runs at a time.
+    private var naminoriJob: Job? = null
+
+    // The day appUsageMinutes is for and when it was last counted.
+    private var appUsageDay: java.time.LocalDate? = null
+    private var appUsageCountedAt = 0L
+    private var appUsageJob: Job? = null
 
     // Set when the user asks to open the locked private space, so it opens once Android unlocks it.
     private var expandPrivateSpaceOnUnlock = false
@@ -245,6 +264,11 @@ class HomeViewModel @Inject constructor(
                         shownScreenTime = null
                     }
 
+                    if (!prefs.showAppUsageTime) {
+                        appUsageJob?.cancel()
+                        appUsageDay = null
+                    }
+
                     _state.update { state ->
                         val homeAppsArrangementHorizontal =
                             when (prefs.homeAppsAlignmentHorizontal) {
@@ -351,7 +375,24 @@ class HomeViewModel @Inject constructor(
                             // Turned back on, it shows nothing until counted again.
                             screenTimeMinutes = state.screenTimeMinutes
                                 .takeIf { prefs.showScreenTimeWidget },
+                            showAppUsageTime = prefs.showAppUsageTime,
+                            appUsageTimeGapPercent = prefs.appUsageTimeGapPercent,
+                            showDayProgress = prefs.showDayProgress,
+                            dayProgressBarWidth = prefs.dayProgressBarWidth,
+                            appUsageMinutes = state.appUsageMinutes
+                                .takeIf { prefs.showAppUsageTime } ?: emptyMap(),
                             showWeatherWidget = prefs.showWeatherWidget,
+                            naminoriToken = prefs.naminoriToken,
+                            naminoriWidgetStyle =
+                                NaminoriWidgetStyle.fromStorage(prefs.naminoriWidgetStyle),
+                            naminoriStats = NaminoriStat.enabledFromStorage(prefs.naminoriStats),
+                            naminoriHeatmapTheme =
+                                NaminoriHeatmapTheme.fromStorage(prefs.naminoriHeatmapTheme),
+                            naminoriHeatmapShape =
+                                NaminoriHeatmapShape.fromStorage(prefs.naminoriHeatmapShape),
+                            naminoriHeatmapSize =
+                                NaminoriHeatmapSize.fromStorage(prefs.naminoriHeatmapSize),
+                            naminoriShowMonthLabels = prefs.naminoriHeatmapMonths,
                             lightTextOnWallpaper = prefs.lightTextOnWallpaper,
                             clockAppPreference = prefs.clockAppPreference,
                             batteryAppPreference = prefs.batteryAppPreference,
@@ -377,6 +418,19 @@ class HomeViewModel @Inject constructor(
     suspend fun refreshWeatherWhileShown() = weatherRepository.refreshWhileHomeShown()
 
     fun onRefreshWeather() = weatherRepository.refreshNow()
+
+    /**
+     * Fetches the Naminori stats when the Naminori block is shown, at most once every few
+     * minutes. Run it each time Home is resumed.
+     */
+    fun refreshNaminori() {
+        val state = _state.value
+        val token = state.naminoriToken.trim()
+        val shown = state.naminoriWidgetStyle != NaminoriWidgetStyle.Off || state.naminoriStats.isNotEmpty()
+        if (!shown || token.isEmpty()) return
+        if (naminoriJob?.isActive == true || naminoriRepository.isFresh(token)) return
+        naminoriJob = viewModelScope.launch { naminoriRepository.refresh(token) }
+    }
 
     fun toggleFolderExpanded(id: String) {
         _state.update { state ->
@@ -862,8 +916,45 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+        /**
+     * Counts today's time in the foreground for each app, at most once a minute. Run it each
+     * time the launcher is resumed, and when the day changes while it stays shown.
+     */
+    fun refreshAppUsageTimes() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            !applicationContext.isAppUsagePermissionGranted()
+        ) {
+            return
+        }
+
+        val day = java.time.LocalDate.now()
+        if (appUsageJob?.isActive == true ||
+            appUsageDay == day &&
+            SystemClock.elapsedRealtime() - appUsageCountedAt < SCREEN_TIME_MIN_INTERVAL_MILLIS
+        ) {
+            return
+        }
+
+        appUsageJob = viewModelScope.launch {
+            val details = withContext(Dispatchers.IO) { screenTimeHelper.details(day) }
+                ?: return@launch
+            if (!_state.value.showAppUsageTime) return@launch
+            appUsageDay = day
+            appUsageCountedAt = SystemClock.elapsedRealtime()
+            val minutes = details.apps.mapNotNull { app ->
+                val minutes = TimeUnit.MILLISECONDS.toMinutes(app.millis)
+                if (minutes > 0) app.packageName to minutes else null
+            }.toMap()
+            _state.update {
+                it.copy(appUsageMinutes = minutes)
+            }
+        }
+    }
+
     fun onDismissWhatsNew() {
-        _state.update { it.copy(whatsNewDescription = null) }
+        _state.update {
+            it.copy(whatsNewDescription = null)
+        }
     }
 }
 
