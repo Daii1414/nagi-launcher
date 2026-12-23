@@ -64,7 +64,7 @@ Stats are loaded from the naminori.fun API. Your personal API token (starts with
 
 A study grid on the home screen, inspired by the Review Heatmap add-on for Anki:
 
-- **4 styles**: year grid (a column per week, a cell per day, by cards), month strip (one row for the current month), month calendar (the current month as a calendar), and a text line.
+- **4 styles**: year grid (a column per week, a cell per day, by cards), month strip (one row for the current month), month calendar (the current month as a calendar, with the month total in the header), and a text line.
 - **6 color themes**: Mono, Lime, Olive, Ice, Magenta, Flame. Each theme has 6 shades: empty day plus 5 levels.
 - **3 cell shapes**: rounded, square, circles.
 - **3 grid sizes** for the year grid: compact, normal, large.
@@ -78,20 +78,27 @@ A study grid on the home screen, inspired by the Review Heatmap add-on for Anki:
 
 ## Screenshots
 
+All screenshots are from the v1.0.0 build on a Redmi Note 9 Pro with the Japanese UI.
+
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screen-home.png" width="240" alt="Home with Naminori stats and Flame heatmap" /><br /><sub><b>Home with Naminori</b><br />Top-right stats and Flame heatmap</sub></td>
-    <td align="center" width="33%"><img src="docs/home-ja.png" width="240" alt="Japanese home with day progress and app usage time" /><br /><sub><b>Japanese home</b><br />Day progress bar and app usage time</sub></td>
-    <td align="center" width="33%"><img src="docs/home-en.png" width="240" alt="Home in English" /><br /><sub><b>English</b><br />The same home in English</sub></td>
+    <td align="center" width="33%"><img src="docs/screen-home.png" width="240" alt="Home screen with Naminori stats and Flame heatmap" /><br /><sub><b>Home</b><br />Top-right stats and Flame year heatmap</sub></td>
+    <td align="center" width="33%"><img src="docs/naminori-settings.png" width="240" alt="Naminori settings screen" /><br /><sub><b>Naminori settings</b><br />Widget style, heatmap colors, cell shape and size</sub></td>
+    <td align="center" width="33%"><img src="docs/naminori-stats-list.png" width="240" alt="Top-right stats list with preview and switches" /><br /><sub><b>Top-right stats</b><br />Live preview, switches and drag handles</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/naminori-settings.png" width="240" alt="Naminori settings" /><br /><sub><b>Naminori settings</b><br />Widget style, heatmap colors, cell shape and size</sub></td>
-    <td align="center" width="33%"><img src="docs/naminori-stats-list.png" width="240" alt="Top-right stats list with switches and drag handles" /><br /><sub><b>Top-right stats</b><br />Turn lines on or off, drag to reorder</sub></td>
-    <td align="center" width="33%"><img src="docs/app-drawer.png" width="240" alt="App drawer with search" /><br /><sub><b>App drawer</b><br />Instant search and A–Z scroller (Russian UI)</sub></td>
+    <td align="center" width="33%"><img src="docs/naminori-stats-list-2.png" width="240" alt="Remaining stats lines and the reset button" /><br /><sub><b>All 17 lines</b><br />The remaining lines and the reset button</sub></td>
+    <td align="center" width="33%"><img src="docs/customisation-day.png" width="240" alt="Day progress settings" /><br /><sub><b>Day progress</b><br />Show switch and bar length: short, medium, full width</sub></td>
+    <td align="center" width="33%"><img src="docs/customisation-usage.png" width="240" alt="App usage time settings" /><br /><sub><b>App usage time</b><br />Switch and the distance slider for the time label</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/customisation.png" width="240" alt="Customisation screen in Russian" /><br /><sub><b>Customisation</b><br />App usage time and its distance from the name (Russian UI)</sub></td>
-    <td align="center" width="33%"><img src="docs/settings-menu.png" width="240" alt="Settings menu in Japanese" /><br /><sub><b>Settings</b><br />Short and clean</sub></td>
+    <td align="center" width="33%"><img src="docs/heatmap-lime.png" width="240" alt="Year grid with Lime theme, circles and large cells" /><br /><sub><b>Year grid · Lime</b><br />Circle cells, large size</sub></td>
+    <td align="center" width="33%"><img src="docs/heatmap-month.png" width="240" alt="Month calendar with Ice theme" /><br /><sub><b>Month calendar · Ice</b><br />The current month as a calendar</sub></td>
+    <td align="center" width="33%"><img src="docs/heatmap-strip.png" width="240" alt="Month strip with Magenta theme" /><br /><sub><b>Month strip · Magenta</b><br />One row for the current month</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/app-drawer.png" width="240" alt="App drawer with search and usage time" /><br /><sub><b>App drawer</b><br />Instant search and today's usage time</sub></td>
+    <td align="center" width="33%"><img src="docs/settings-menu.png" width="240" alt="Settings menu" /><br /><sub><b>Settings</b><br />Short and clean</sub></td>
     <td align="center" width="33%"></td>
   </tr>
 </table>
